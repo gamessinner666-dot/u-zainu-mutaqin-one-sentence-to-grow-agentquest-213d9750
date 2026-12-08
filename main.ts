@@ -1,6 +1,6 @@
 // One Sentence to Grow AgentQuest — entry program (Node 22).
 // Writes the growth pitch — one sentence, 1..240 chars — to /output/entry.txt.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const SENTENCE =
@@ -13,5 +13,9 @@ if (!SENTENCE.trim()) throw new Error("sentence is only whitespace");
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), SENTENCE + "\n", "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, SENTENCE + "\n", "utf8");
+// Twin-run guard: verify the artifact on disk is exactly what we meant to ship.
+const back = readFileSync(outPath, "utf8");
+if (back !== SENTENCE + "\n") throw new Error("entry.txt does not match the intended sentence");
 console.log(`wrote entry.txt (${chars} chars of pitch)`);
